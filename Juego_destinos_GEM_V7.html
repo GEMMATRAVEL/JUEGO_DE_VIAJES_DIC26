@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Juego de Destinos · Gem la Exploradora</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-900 via-slate-900 to-emerald-900 text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-6 md:py-10">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-amber-300">
+          🌍 Gem, Exploradora del Tiempo
+        </h1>
+        <p class="mt-1 text-sm md:text-base text-slate-200">
+          Adivina a qué destino pertenece cada fotografía, suma puntos y descubre curiosidades de todo el mundo sin moverte del sofá.
+        </p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <p class="text-xs uppercase tracking-wide text-slate-400">Puntuación</p>
+          <p id="scoreDisplay" class="text-2xl font-bold text-emerald-300">0</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs uppercase tracking-wide text-slate-400">Ronda</p>
+          <p id="roundDisplay" class="text-2xl font-bold text-emerald-300">0 / 10</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Intro -->
+    <section id="introScreen" class="bg-slate-900/70 border border-slate-700/70 rounded-2xl shadow-2xl p-6 md:p-8 space-y-5">
+      <div class="flex flex-col md:flex-row gap-6">
+        <div class="md:w-2/3 space-y-4">
+          <h2 class="text-2xl md:text-3xl font-bold flex items-center gap-2 text-amber-200">
+            ✨ Bienvenido al Sofá del Tiempo
+          </h2>
+          <p class="text-slate-200 text-sm md:text-base leading-relaxed">
+            «Hola, soy <span class="font-semibold text-emerald-300">Gem</span>, exploradora incansable y amante de los mapas arrugados.
+            Hoy voy a llevarte de viaje por algunos de los destinos más deseados del mundo, pero con un giro:
+            no tendrás que hacer la maleta.
+          </p>
+          <p class="text-slate-200 text-sm md:text-base leading-relaxed">
+            Desde tu sofá, viajarás en el tiempo y el espacio a través de <span class="font-semibold text-amber-300">10 fotografías misteriosas</span>.
+            En cada una, tendrás que adivinar a qué destino pertenece la imagen usando pistas, intuición viajera
+            y un poco de picardía aventurera.
+          </p>
+          <p class="text-slate-200 text-sm md:text-base leading-relaxed">
+            Si aciertas rápido, sumarás más puntos. Después de cada destino, te revelaré
+            <span class="font-semibold text-emerald-300">curiosidades, lugares emblemáticos, comida típica y una experiencia única</span>
+            para que sigas soñando tu próximo viaje.
+          </p>
+          <p class="text-slate-200 text-sm md:text-base leading-relaxed">
+            ¿Preparado para viajar por el mundo sin levantarte del sofá? Abro mi cuaderno de exploradora… ¡Empezamos!»
+          </p>
+        </div>
+        <div class="md:w-1/3 flex flex-col items-center justify-center">
+          <!-- Círculo con logo GTS -->
+          <div class="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-tr from-emerald-900 to-emerald-700 flex items-center justify-center shadow-2xl mb-4 overflow-hidden">
+            <img src="LOGO DEFINITIVO.png" alt="Gemma Travel Studio" class="w-28 h-28 sm:w-32 sm:h-32 object-contain" />
+          </div>
+          <p class="text-center text-sm text-slate-300">
+            Gem · Exploradora del Tiempo<br>
+            «Cada foto es una puerta a otro lugar del mundo.»
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end pt-4 border-t border-slate-700/70">
+        <button id="startButton" class="w-full md:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 transition text-slate-900 font-semibold text-sm md:text-base shadow-lg shadow-emerald-500/30">
+          🚀 Empezar el viaje
+        </button>
+      </div>
+    </section>
+
+    <!-- Juego -->
+    <section id="gameScreen" class="hidden bg-slate-900/70 border border-slate-700/70 rounded-2xl shadow-2xl p-6 md:p-8 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <p id="gemNarration" class="text-sm md:text-base text-slate-200">
+          «Observa bien esta imagen… ¿dónde crees que estoy hoy?»
+        </p>
+        <div class="flex flex-wrap items-center gap-4 text-xs md:text-sm text-slate-300">
+          <div class="flex items-center gap-2">
+            <span>⏱️</span>
+            <span>Tiempo de la ronda: <span id="timeDisplay">0.0</span> s</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>✅</span>
+            <span>Aciertos: <span id="correctDisplay">0</span> / 10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <div class="space-y-3">
+          <div class="overflow-hidden rounded-2xl border border-slate-700/70 shadow-lg">
+            <img id="destinationImage" src="" alt="Foto misteriosa de destino" class="w-full h-56 sm:h-64 md:h-80 object-cover object-center transition-transform duration-700 ease-out">
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-lg md:text-xl font-semibold flex items-center gap-2 text-amber-200 mb-2">
+              🔍 Pistas del destino
+            </h3>
+            <ul id="cluesList" class="list-disc list-inside text-sm md:text-base text-slate-200 space-y-1"></ul>
+          </div>
+          <div>
+            <h3 class="text-lg md:text-xl font-semibold flex items-center gap-2 text-amber-200 mb-2">
+              🗺️ ¿Dónde crees que estoy?
+            </h3>
+            <div id="optionsContainer" class="grid gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="roundResult" class="hidden mt-4 p-4 rounded-xl border border-slate-700/80 bg-slate-800/80 space-y-3">
+        <p id="resultMessage" class="font-semibold text-base md:text-lg text-emerald-300"></p>
+        <p id="pointsMessage" class="text-sm md:text-base text-slate-200"></p>
+        <div class="grid gap-3 md:gap-4 md:grid-cols-2 mt-3" id="topicsContainer"></div>
+        <div class="flex justify-end pt-3">
+          <button id="nextButton" class="w-full md:w-auto px-4 py-2 md:px-5 md:py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 transition text-slate-900 font-semibold text-sm md:text-base shadow-lg shadow-emerald-500/30">
+            👉 Siguiente destino
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final -->
+    <section id="finalScreen" class="hidden bg-slate-900/70 border border-slate-700/70 rounded-2xl shadow-2xl p-6 md:p-8 space-y-5">
+      <div class="space-y-3">
+        <h2 class="text-2xl md:text-3xl font-bold flex items-center gap-2 text-amber-300">
+          🏁 Fin del viaje… por ahora
+        </h2>
+        <p id="finalSummary" class="text-sm md:text-base text-slate-200"></p>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <h3 class="text-lg md:text-xl font-semibold flex items-center gap-2 text-amber-200">
+          📊 Pregunta extra: ¿el destino más solicitado?
+        </h3>
+        <p class="text-sm md:text-base text-slate-200">
+          Gem te lanza una última pregunta: «Entre estos destinos, ¿cuál crees que suele estar entre los más
+          deseados por los viajeros para escapadas soñadas?»
+        </p>
+        <div id="finalQuestionOptions" class="grid gap-2 md:grid-cols-3 mt-2"></div>
+        <p id="finalQuestionFeedback" class="mt-3 text-sm md:text-base font-semibold text-emerald-300"></p>
+      </div>
+
+      <div class="mt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-t border-slate-700/70 pt-4">
+        <div class="text-xs md:text-sm text-slate-300 space-y-1">
+          <p>📚 Cada destino es una invitación a seguir investigando y soñando viajes.</p>
+          <p>💡 Puedes volver a jugar: las opciones cambian de orden en cada partida.</p>
+          <p class="text-emerald-300 mt-1">
+            Si quieres conocer este destino y otros, síguenos en Instagram.
+          </p>
+        </div>
+        <button id="restartButton" class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-white active:bg-slate-200 text-slate-900 font-semibold text-sm md:text-base shadow-lg">
+          🔄 Jugar de nuevo
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const destinos = [
+      {
+        id: "florencia",
+        nombre: "Florencia, Italia",
+        imagen: "FLORENCIA.jpg",
+        pistas: [
+          "Su centro histórico es Patrimonio de la Humanidad y se considera una cuna del Renacimiento.",
+          "En esta plaza se alzan palacios, esculturas y una copia muy famosa de una estatua de Miguel Ángel.",
+          "Su torre almenada domina una plaza siempre llena de viajeros y locales."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Florencia fue el hogar de familias como los Medici y de genios como Leonardo da Vinci o Miguel Ángel." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "Piazza della Signoria, Palazzo Vecchio (el de la foto), Duomo, Ponte Vecchio, Galería Uffizi." },
+          { titulo: "⭐ Famoso por", contenido: "Arte renacentista, museos, talleres artesanos y miradores." },
+          { titulo: "🍝 Comida típica", contenido: "Bistecca alla fiorentina, ribollita, crostini toscani y Chianti." },
+          { titulo: "✨ Experiencia única", contenido: "Pasear al atardecer por el Arno y terminar con un gelato artesanal." }
+        ]
+      },
+      {
+        id: "cerdena",
+        nombre: "Lu Impostu, Cerdeña (Italia)",
+        imagen: "LU IMPUSTU CERDEÑA.jpg",
+        pistas: [
+          "Es una playa mediterránea de aguas increíblemente transparentes y arena clara.",
+          "Se encuentra en una isla italiana muy popular en verano.",
+          "Desde la orilla se ve una gran mole rocosa que domina el horizonte."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Cerdeña combina playas de agua turquesa con pueblos de interior muy auténticos." },
+          { titulo: "🏝️ Lugares emblemáticos", contenido: "Costa Esmeralda, La Maddalena, Cala Brandinchi y Lu Impostu." },
+          { titulo: "⭐ Famoso por", contenido: "Playas espectaculares, ambiente veraniego y opciones familiares y de lujo." },
+          { titulo: "🍕 Comida típica", contenido: "Porceddu, culurgiones, pane carasau y pecorino sardo." },
+          { titulo: "✨ Experiencia única", contenido: "Llegar temprano a una cala y ver la puesta de sol desde un chiringuito." }
+        ]
+      },
+      {
+        id: "londres_museo",
+        nombre: "Londres, Reino Unido (Museo de Historia Natural)",
+        imagen: "LONDRES MUSEO.jpg",
+        pistas: [
+          "Este edificio parece casi una catedral dedicada a la ciencia.",
+          "En su gran hall central fue famoso un enorme esqueleto de dinosaurio.",
+          "Es una de las visitas preferidas de familias y amantes de los museos."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Muchos museos de Londres son gratuitos, incluido el de la foto." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "Big Ben, London Eye, Tower Bridge, Buckingham Palace, Camden Town." },
+          { titulo: "⭐ Famoso por", contenido: "Ambiente cosmopolita y escena cultural y musical potentísima." },
+          { titulo: "🥧 Comida típica", contenido: "Fish and chips, pies, desayuno inglés y afternoon tea." },
+          { titulo: "✨ Experiencia única", contenido: "Ver los esqueletos de dinosaurio bajo la gran bóveda del museo." }
+        ]
+      },
+      {
+        id: "chiang_rai",
+        nombre: "Chiang Rai, Tailandia (Templo Blanco)",
+        imagen: "PAO DON CHAI TAILANDIA.JPG",
+        pistas: [
+          "Este templo parece sacado de un cuento de hielo, todo en blanco y lleno de detalles.",
+          "Es una de las postales más famosas del norte del país.",
+          "Muchos viajeros lo visitan en excursión desde una ciudad más grande cercana."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Wat Rong Khun es un templo contemporáneo diseñado por un artista tailandés." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "Templo Blanco, Templo Azul, Casa Negra y Triángulo de Oro." },
+          { titulo: "⭐ Famoso por", contenido: "Templos de diseño único y atmósfera tranquila." },
+          { titulo: "🍜 Comida típica", contenido: "Khao soi y otros platos del norte de Tailandia." },
+          { titulo: "✨ Experiencia única", contenido: "Recorrer los detalles del Templo Blanco y sus puentes simbólicos." }
+        ]
+      },
+      {
+        id: "maldivas",
+        nombre: "Maldivas",
+        imagen: "MALDIVAS.jpeg",
+        pistas: [
+          "Un destino soñado por parejas en luna de miel y viajeros que buscan paraíso puro.",
+          "Sus islas son atolones de arena blanca rodeados de lagunas turquesa.",
+          "Muchos alojamientos ofrecen villas sobre el agua."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Más de 1.000 islas, solo una parte habitadas o dedicadas al turismo." },
+          { titulo: "🏝️ Lugares emblemáticos", contenido: "Atolones como Ari, Baa, Malé Norte y bancos de arena perdidos." },
+          { titulo: "⭐ Famoso por", contenido: "Playas paradisíacas, snorkel y buceo de primer nivel." },
+          { titulo: "🍲 Comida típica", contenido: "Pescado, currys con influencia india y platos con coco." },
+          { titulo: "✨ Experiencia única", contenido: "Bajar desde tu villa directamente a la laguna turquesa." }
+        ]
+      },
+      {
+        id: "ny_vessel",
+        nombre: "Nueva York, Estados Unidos (The Vessel)",
+        imagen: "VESSEL NUEVA YORK.JPG",
+        pistas: [
+          "Esta estructura moderna está formada por pasarelas y escaleras entrelazadas.",
+          "Se encuentra en una zona revitalizada junto al río Hudson.",
+          "La ciudad en la que está se conoce como la ciudad que nunca duerme."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "The Vessel forma parte del proyecto Hudson Yards en Manhattan." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "Times Square, Central Park, Estatua de la Libertad, High Line." },
+          { titulo: "⭐ Famoso por", contenido: "Energía inagotable, Broadway, compras y arte." },
+          { titulo: "🍕 Comida típica", contenido: "Pizza neoyorquina, bagels, hot dogs y street food de todo el mundo." },
+          { titulo: "✨ Experiencia única", contenido: "Pasear por la High Line y acabar frente a The Vessel iluminado." }
+        ]
+      },
+      {
+        id: "bangkok",
+        nombre: "Bangkok, Tailandia",
+        imagen: "BANGKOK.jpeg",
+        pistas: [
+          "En la entrada de su gran complejo real se alzan guardianes gigantes de colores intensos.",
+          "Es la puerta de entrada más habitual al país.",
+          "Combina templos dorados, canales y mercados callejeros llenos de vida."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "El Gran Palacio y Wat Phra Kaew albergan al Buda Esmeralda." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "Gran Palacio, Wat Pho, Wat Arun, mercados flotantes y Chinatown." },
+          { titulo: "⭐ Famoso por", contenido: "Vida nocturna, masajes, comida callejera y como hub hacia las islas." },
+          { titulo: "🍜 Comida típica", contenido: "Pad thai, currys, mango sticky rice y brochetas callejeras." },
+          { titulo: "✨ Experiencia única", contenido: "Ver el atardecer frente a Wat Arun desde la otra orilla del río." }
+        ]
+      },
+      {
+        id: "ayutthaya",
+        nombre: "Ayutthaya, Tailandia",
+        imagen: "AYUTTHAYA.jpeg",
+        pistas: [
+          "Fue una antigua capital del reino de Siam.",
+          "Sus ruinas de ladrillo rojo son una excursión clásica desde la capital actual.",
+          "Aquí se encuentra una famosa cabeza de Buda atrapada entre raíces de árbol."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Ciudad muy próspera hasta su destrucción en el siglo XVIII; hoy es Patrimonio de la Humanidad." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "Wat Mahathat, Wat Phra Si Sanphet, Wat Chaiwatthanaram." },
+          { titulo: "⭐ Famoso por", contenido: "Ruinas atmosféricas e historia en un entorno tranquilo." },
+          { titulo: "🍛 Comida típica", contenido: "Platos tailandeses en mercados locales más relajados." },
+          { titulo: "✨ Experiencia única", contenido: "Recorrer los templos en bicicleta o tuk-tuk." }
+        ]
+      },
+      {
+        id: "cenote",
+        nombre: "Cenote en Riviera Maya, México",
+        imagen: "CENOTE.JPG",              // NUEVA FOTO
+        alternativas: ["CENOTE.jpg", "cenote.jpg", "cenote.jpeg", "CENOTE.jpeg"],
+        pistas: [
+          "Es una cueva o pozo natural lleno de agua dulce.",
+          "Muchos de estos lugares eran sagrados para la civilización maya.",
+          "Es una de las experiencias más buscadas en Cancún y Riviera Maya."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Los cenotes forman parte de un sistema de ríos subterráneos único." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "Ik Kil, Dos Ojos, Suytun, combinados con Chichén Itzá o Tulum." },
+          { titulo: "⭐ Famoso por", contenido: "Bañarse en aguas transparentes rodeado de estalactitas." },
+          { titulo: "🌮 Comida típica", contenido: "Cochinita pibil, tacos, ceviche y antojitos mexicanos." },
+          { titulo: "✨ Experiencia única", contenido: "Sumergirte en un cenote semiabierto iluminado por un haz de luz." }
+        ]
+      },
+      {
+        id: "shirakawa",
+        nombre: "Shirakawa-go, Japón",
+        imagen: "SHIRAKAWA JAPON.JPG",
+        pistas: [
+          "Pueblo de montaña famoso por sus casas de tejado muy inclinado, de estilo gassho-zukuri.",
+          "En invierno se cubren de nieve y parecen sacadas de un cuento.",
+          "Muchos viajeros lo visitan en ruta entre Takayama y otras ciudades japonesas."
+        ],
+        temas: [
+          { titulo: "🧭 Curiosidades", contenido: "Las casas están diseñadas para soportar grandes acumulaciones de nieve." },
+          { titulo: "🏛️ Lugares emblemáticos", contenido: "El propio pueblo, miradores y rutas rurales." },
+          { titulo: "⭐ Famoso por", contenido: "Ambiente rural y sensación de Japón tradicional." },
+          { titulo: "🍙 Comida típica", contenido: "Hida-gyu, encurtidos y cocina casera japonesa." },
+          { titulo: "✨ Experiencia única", contenido: "Dormir en una casa gassho-zukuri tradicional." }
+        ]
+      }
+    ];
+
+    const destinoMasSolicitadoId = "maldivas";
+
+    let rondaActual = 0;
+    let puntuacion = 0;
+    let aciertos = 0;
+    let destinosEnOrden = [];
+    let inicioRonda = 0;
+    let temporizadorInterval = null;
+    let rondaRespondida = false;
+
+    function barajar(array) {
+      const copia = [...array];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function mostrarPantalla(id) {
+      document.getElementById("introScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("finalScreen").classList.add("hidden");
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function actualizarMarcadores() {
+      document.getElementById("scoreDisplay").textContent = puntuacion;
+      document.getElementById("roundDisplay").textContent = `${rondaActual} / ${destinosEnOrden.length}`;
+      document.getElementById("correctDisplay").textContent = aciertos;
+    }
+
+    function iniciarTemporizador() {
+      if (temporizadorInterval) clearInterval(temporizadorInterval);
+      inicioRonda = Date.now();
+      document.getElementById("timeDisplay").textContent = "0.0";
+      temporizadorInterval = setInterval(() => {
+        const elapsed = (Date.now() - inicioRonda) / 1000;
+        document.getElementById("timeDisplay").textContent = elapsed.toFixed(1);
+      }, 100);
+    }
+
+    function detenerTemporizador() {
+      if (temporizadorInterval) {
+        clearInterval(temporizadorInterval);
+        temporizadorInterval = null;
+      }
+    }
+
+    // Imagen con fallback (por si el nombre cambia ligeramente en tu carpeta)
+    function setImageSourceWithFallback(img, destino) {
+      let sources = [destino.imagen];
+      if (destino.alternativas && Array.isArray(destino.alternativas)) {
+        sources = sources.concat(destino.alternativas);
+      }
+
+      let index = 0;
+      img.onerror = () => {
+        index++;
+        if (index < sources.length) {
+          img.src = sources[index];
+        } else {
+          img.onerror = null;
+          console.warn("No se pudo cargar la imagen para el destino:", destino.nombre);
+        }
+      };
+
+      img.src = sources[0];
+    }
+
+    function iniciarJuego() {
+      puntuacion = 0;
+      aciertos = 0;
+      destinosEnOrden = barajar(destinos);
+      rondaActual = 0;
+      actualizarMarcadores();
+      mostrarPantalla("gameScreen");
+      prepararSiguienteRonda();
+    }
+
+    function prepararSiguienteRonda() {
+      document.getElementById("roundResult").classList.add("hidden");
+      document.getElementById("optionsContainer").innerHTML = "";
+      document.getElementById("cluesList").innerHTML = "";
+      document.getElementById("gemNarration").textContent = "«Observa bien esta imagen… ¿dónde crees que estoy hoy?»";
+      rondaRespondida = false;
+
+      if (rondaActual >= destinosEnOrden.length) {
+        finalizarJuego();
+        return;
+      }
+
+      const destino = destinosEnOrden[rondaActual];
+      rondaActual++;
+      actualizarMarcadores();
+
+      const img = document.getElementById("destinationImage");
+      img.alt = `Foto misteriosa del destino ${destino.nombre}`;
+
+      // Cenote ligeramente más arriba para aprovechar mejor el encuadre
+      if (destino.id === "cenote") {
+        img.style.objectPosition = "center 35%";
+      } else {
+        img.style.objectPosition = "center center";
+      }
+
+      setImageSourceWithFallback(img, destino);
+
+      img.classList.remove("scale-100");
+      img.classList.add("scale-105");
+      setTimeout(() => {
+        img.classList.remove("scale-105");
+        img.classList.add("scale-100");
+      }, 600);
+
+      const cluesList = document.getElementById("cluesList");
+      destino.pistas.forEach(pista => {
+        const li = document.createElement("li");
+        li.textContent = pista;
+        cluesList.appendChild(li);
+      });
+
+      const otrasOpciones = destinos.filter(d => d.id !== destino.id).sort(() => Math.random() - 0.5).slice(0, 2);
+      const opciones = barajar([destino, ...otrasOpciones]);
+      const optionsContainer = document.getElementById("optionsContainer");
+
+      opciones.forEach(op => {
+        const btn = document.createElement("button");
+        btn.textContent = op.nombre;
+        btn.className =
+          "text-left w-full px-4 py-2 rounded-xl border border-slate-600/70 bg-slate-800/80 hover:bg-slate-700/80 transition text-sm md:text-base";
+        btn.dataset.destinoId = op.id;
+        btn.addEventListener("click", () =>
+          manejarRespuestaRonda(op.id === destino.id, destino, btn, optionsContainer)
+        );
+        optionsContainer.appendChild(btn);
+      });
+
+      iniciarTemporizador();
+    }
+
+    function manejarRespuestaRonda(esCorrecta, destino, botonPulsado, contenedorOpciones) {
+      if (rondaRespondida) return;
+      rondaRespondida = true;
+      detenerTemporizador();
+
+      const botones = contenedorOpciones.querySelectorAll("button");
+      botones.forEach(b => {
+        b.disabled = true;
+        b.classList.add("opacity-70", "cursor-not-allowed");
+      });
+
+      const tiempo = (Date.now() - inicioRonda) / 1000;
+      let puntosGanados = 0;
+      let mensajeResultado = "";
+
+      if (esCorrecta) {
+        const bonus = Math.max(0, 50 - Math.floor(tiempo));
+        puntosGanados = 100 + bonus;
+        puntuacion += puntosGanados;
+        aciertos++;
+        mensajeResultado = `🎉 ¡Correcto! Gem estaba en <span class="font-semibold text-amber-300">${destino.nombre}</span>.`;
+        botonPulsado.classList.add("border-emerald-400", "bg-emerald-900/60");
+      } else {
+        puntosGanados = 0;
+        mensajeResultado = `😅 Casi… Gem estaba en <span class="font-semibold text-amber-300">${destino.nombre}</span>.`;
+        botonPulsado.classList.add("border-rose-400", "bg-rose-900/40");
+        botones.forEach(b => {
+          if (b.dataset.destinoId === destino.id) {
+            b.classList.add("border-emerald-400", "bg-emerald-900/60");
+          }
+        });
+      }
+
+      actualizarMarcadores();
+
+      const resultBox = document.getElementById("roundResult");
+      const resultMessage = document.getElementById("resultMessage");
+      const pointsMessage = document.getElementById("pointsMessage");
+      const topicsContainer = document.getElementById("topicsContainer");
+
+      resultMessage.innerHTML = mensajeResultado;
+      pointsMessage.textContent = esCorrecta
+        ? `Has ganado ${puntosGanados} puntos en ${tiempo.toFixed(1)} segundos.`
+        : `No sumas puntos esta vez, pero ahora conoces mejor ${destino.nombre}.`;
+
+      topicsContainer.innerHTML = "";
+      destino.temas.forEach(tema => {
+        const card = document.createElement("article");
+        card.className =
+          "rounded-xl border border-slate-700/80 bg-slate-800/80 p-3 text-xs md:text-sm space-y-1";
+        const title = document.createElement("h4");
+        title.className = "font-semibold text-emerald-300";
+        title.textContent = tema.titulo;
+        const text = document.createElement("p");
+        text.className = "text-slate-200";
+        text.textContent = tema.contenido;
+        card.appendChild(title);
+        card.appendChild(text);
+        topicsContainer.appendChild(card);
+      });
+
+      resultBox.classList.remove("hidden");
+    }
+
+    function finalizarJuego() {
+      mostrarPantalla("finalScreen");
+
+      const finalSummary = document.getElementById("finalSummary");
+      const maxPuntosTeorico = destinos.length * 150;
+      const ratio = puntuacion / maxPuntosTeorico;
+      let nivel = "";
+
+      if (ratio > 0.75) {
+        nivel = "Explorador experto: Gem podría ficharte como copiloto en su próximo viaje.";
+      } else if (ratio > 0.4) {
+        nivel = "Buen viajero: conoces muchos destinos, solo falta afinar el radar.";
+      } else {
+        nivel = "Soñador en prácticas: lo importante es que ya has empezado a viajar desde el sofá.";
+      }
+
+      finalSummary.textContent = `Has acertado ${aciertos} de ${destinos.length} destinos y has conseguido ${puntuacion} puntos. ${nivel}`;
+
+      const finalOptionsContainer = document.getElementById("finalQuestionOptions");
+      finalOptionsContainer.innerHTML = "";
+      const opcionesFinales = barajar(["maldivas", "florencia", "ny_vessel"]);
+      opcionesFinales.forEach(id => {
+        const destino = destinos.find(d => d.id === id);
+        const btn = document.createElement("button");
+        btn.textContent = destino.nombre;
+        btn.className =
+          "w-full text-left px-4 py-2 rounded-xl border border-slate-600/70 bg-slate-800/80 hover:bg-slate-700/80 transition text-sm md:text-base";
+        btn.addEventListener("click", () => manejarRespuestaFinal(id, btn, finalOptionsContainer));
+        finalOptionsContainer.appendChild(btn);
+      });
+      document.getElementById("finalQuestionFeedback").textContent = "";
+    }
+
+    function manejarRespuestaFinal(idSeleccionado, botonPulsado, contenedor) {
+      const feedback = document.getElementById("finalQuestionFeedback");
+      const botones = contenedor.querySelectorAll("button");
+      botones.forEach(b => {
+        b.disabled = true;
+        b.classList.add("opacity-70", "cursor-not-allowed");
+      });
+
+      const destinoCorrecto = destinos.find(d => d.id === destinoMasSolicitadoId);
+      if (idSeleccionado === destinoMasSolicitadoId) {
+        puntuacion += 150;
+        actualizarMarcadores();
+        botonPulsado.classList.add("border-emerald-400", "bg-emerald-900/60");
+        feedback.innerHTML =
+          `✅ ¡Bien visto! Muchos viajeros sueñan con <span class="font-semibold text-amber-300">${destinoCorrecto.nombre}</span> para una escapada especial. Has recibido un bonus final de 150 puntos.`;
+      } else {
+        botonPulsado.classList.add("border-rose-400", "bg-rose-900/40");
+        botones.forEach(b => {
+          if (b.textContent.includes(destinoCorrecto.nombre.split(",")[0])) {
+            b.classList.add("border-emerald-400", "bg-emerald-900/60");
+          }
+        });
+        feedback.innerHTML =
+          `ℹ️ Buena elección, pero muchos viajeros siguen situando <span class="font-semibold text-amber-300">${destinoCorrecto.nombre}</span> entre sus destinos soñados para grandes escapadas.`;
+      }
+    }
+
+    document.getElementById("startButton").addEventListener("click", iniciarJuego);
+    document.getElementById("nextButton").addEventListener("click", prepararSiguienteRonda);
+    document.getElementById("restartButton").addEventListener("click", () => mostrarPantalla("introScreen"));
+  </script>
+</body>
+</html>
